@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora aeroespacial</title>
+<meta name="claude:search" content="Site de uma empresa fictícia de alta tecnologia chamada Aurora, com visual futurista inspirado em SpaceX, NASA e OpenAI. Tem um globo 3D de pontos, modelos em wireframe que giram com a rolagem, produtos em rolagem horizontal, tecnologias, números e um formulário de contato. Uma página só, escura, com auroras e animações ligadas ao scroll.">
+<meta name="theme-color" content="#04060b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&family=Michroma&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: cena 3D fixa ao fundo (globo de pontos) que muda de posição a cada seção;
+   o conteúdo rola por cima. Produtos em trilho horizontal preso à tela, tecnologias com painel 3D fixo. */
+:root{
+  --bg:#04060b;
+  --bg2:#0a101c;
+  --ink:#eaf0f8;
+  --mute:#8b97ab;
+  --line:rgba(190,215,255,.16);
+  --a1:#38f5c4;
+  --a2:#7a8cff;
+  --display:'Michroma','Eurostile','Arial Black',sans-serif;
+  --body:'Manrope','Helvetica Neue',Arial,sans-serif;
+  --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --g:clamp(20px,5vw,72px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1.12;text-wrap:balance}
+em{font-style:normal;background:linear-gradient(95deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a1);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--a1)}
+
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+main{position:relative;z-index:1}
+.wrap{padding-left:var(--g);padding-right:var(--g)}
+
+/* Progresso e telemetria */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--a1),var(--a2))}
+.telemetry{position:fixed;left:var(--g);bottom:22px;z-index:40;display:flex;gap:26px;pointer-events:none}
+.telemetry b{display:block;font-family:var(--display);font-weight:400;font-size:.95rem;color:var(--ink);letter-spacing:.04em;font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* Navegação */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px var(--g);transition:background .4s,backdrop-filter .4s}
+.nav.solid{background:rgba(4,6,11,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--display);letter-spacing:.32em;font-size:.95rem}
+.logo svg{width:26px;height:26px}
+.menu{display:flex;align-items:center;gap:34px}
+.menu a.link{font-family:var(--mono);font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);transition:color .25s}
+.menu a.link:hover{color:var(--ink)}
+.burger{display:none;background:none;border:1px solid var(--line);width:44px;height:44px;border-radius:2px;cursor:pointer;position:relative}
+.burger i{position:absolute;left:12px;right:12px;height:1px;background:var(--ink);transition:transform .3s,top .3s}
+.burger i:nth-child(1){top:17px}.burger i:nth-child(2){top:25px}
+.burger[aria-expanded="true"] i:nth-child(1){top:21px;transform:rotate(45deg)}
+.burger[aria-expanded="true"] i:nth-child(2){top:21px;transform:rotate(-45deg)}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;gap:14px;padding:15px 26px;border:1px solid rgba(234,240,248,.5);background:transparent;cursor:pointer;font-family:var(--mono);font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);position:relative;transition:background .3s,color .3s,border-color .3s,transform .3s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.primary{background:var(--a1);border-color:var(--a1);color:#03130e;font-weight:500}
+.btn.primary:hover{background:var(--ink);border-color:var(--ink)}
+.btn svg{width:16px;height:16px;transition:transform .3s}
+.btn:hover svg{transform:translateX(4px)}
+.btn.sm{padding:11px 18px;font-size:.7rem}
+.btn.xl{padding:24px 44px;font-size:.9rem}
+
+/* Hero */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:130px var(--g) 90px;position:relative}
+.hero-inner{will-change:transform,opacity;max-width:1100px}
+.hero h1{font-size:clamp(2.3rem,7.2vw,6.4rem);margin:22px 0 26px}
+.hero p.lead{max-width:540px;color:#b9c4d6;font-size:clamp(1rem,1.5vw,1.2rem);font-weight:300}
+.hero .cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:38px}
+.ticker{position:absolute;right:var(--g);bottom:90px;text-align:right;display:flex;flex-direction:column;gap:6px;max-width:260px}
+.ticker .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a1);margin-right:10px;box-shadow:0 0 12px var(--a1);animation:pulse 2s infinite}
+.ticker strong{font-family:var(--display);font-weight:400;font-size:.9rem;letter-spacing:.06em;color:var(--ink)}
+.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.cue i{width:1px;height:46px;background:linear-gradient(var(--a1),transparent);animation:cue 2.2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Manifesto */
+.manifesto{padding:22vh var(--g) 18vh}
+.manifesto .eyebrow{margin-bottom:36px}
+.mtext{font-size:clamp(1.55rem,3.9vw,3.4rem);font-weight:300;line-height:1.28;max-width:1150px;letter-spacing:-.01em}
+.mtext .w{opacity:.2;transition:opacity .35s,color .35s}
+.mtext .w.on{opacity:1}
+.mtext .w.hl.on{color:var(--a1)}
+
+/* Números */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 var(--g);background:linear-gradient(180deg,rgba(10,16,28,.55),rgba(10,16,28,.2));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stat{padding:44px 28px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .n{font-family:var(--display);font-size:clamp(1.9rem,3.6vw,3.2rem);line-height:1;font-variant-numeric:tabular-nums;display:block;margin-bottom:14px}
+.stat .n small{font-size:.5em;color:var(--a1);margin-left:4px}
+
+/* Produtos (trilho horizontal) */
+.products{height:420vh;position:relative;margin-top:16vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:5vh}
+.phead{position:absolute;top:104px;left:var(--g);right:var(--g);display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.phead h2{font-size:clamp(1.5rem,3.2vw,2.8rem);margin-top:14px}
+.pmeter{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:180px}
+.pbar{width:180px;height:2px;background:var(--line);position:relative;overflow:hidden}
+.pbar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--a1),var(--a2));transform-origin:0 50%;transform:scaleX(0)}
+.track{display:flex;will-change:transform}
+.pcard{flex:0 0 100vw;width:100vw;height:62vh;padding:0 var(--g);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4vw;align-items:center}
+.pnum{font-family:var(--mono);font-size:.78rem;letter-spacing:.2em;color:var(--a1)}
+.pcard h3{font-size:clamp(2rem,5vw,4.4rem);margin:14px 0 8px}
+.pcard .tag{color:#c3cddc;font-size:clamp(1rem,1.4vw,1.2rem);font-weight:300;max-width:480px}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:30px;max-width:480px;border-top:1px solid var(--line)}
+.specs div{padding:14px 0;border-bottom:1px solid var(--line)}
+.specs div:nth-child(odd){padding-right:16px}
+.specs b{display:block;font-family:var(--display);font-weight:400;font-size:1.05rem;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.viz{position:relative;width:100%;height:100%;min-height:260px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 55%,rgba(56,245,196,.1),rgba(122,140,255,.05) 45%,transparent 70%),rgba(8,13,24,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.viz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.viz::before,.viz::after{content:"";position:absolute;width:18px;height:18px;border:1px solid var(--a1);pointer-events:none}
+.viz::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.viz::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.viz .tagline{position:absolute;left:16px;top:14px;z-index:2}
+.viz .tagline.r{left:auto;right:16px}
+
+/* Horizonte (parallax com aurora) */
+.horizon{position:relative;height:150vh;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,#050b16 40%,#04080f 100%);margin-top:6vh}
+.horizon .layer{position:absolute;inset:0;will-change:transform;pointer-events:none}
+.curtain{position:absolute;left:-20%;width:140%;filter:blur(38px);mix-blend-mode:screen;opacity:.8}
+.curtain.c1{top:6%;height:48%;background:linear-gradient(90deg,transparent,rgba(56,245,196,.55) 25%,rgba(56,245,196,.15) 55%,rgba(122,140,255,.5) 80%,transparent);clip-path:polygon(0 60%,12% 25%,28% 55%,44% 12%,60% 50%,76% 18%,100% 55%,100% 100%,0 100%);animation:sway 14s ease-in-out infinite alternate}
+.curtain.c2{top:16%;height:42%;background:linear-gradient(90deg,transparent,rgba(122,140,255,.55) 30%,rgba(255,111,181,.3) 60%,transparent);clip-path:polygon(0 70%,18% 30%,35% 62%,52% 20%,70% 58%,88% 28%,100% 62%,100% 100%,0 100%);animation:sway 19s ease-in-out infinite alternate-reverse}
+.curtain.c3{top:24%;height:34%;background:linear-gradient(90deg,transparent,rgba(56,245,196,.6) 40%,rgba(56,245,196,.2) 70%,transparent);clip-path:polygon(0 55%,20% 35%,42% 60%,64% 25%,84% 55%,100% 40%,100% 100%,0 100%);animation:sway 11s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-5%) skewX(-4deg)}to{transform:translateX(5%) skewX(5deg)}}
+.limb{position:absolute;left:50%;bottom:0;width:190vw;aspect-ratio:1;border-radius:50%;transform:translate(-50%,86%);background:radial-gradient(ellipse at 50% 0%,#0d3a4a 0%,#071826 18%,#04080f 55%);box-shadow:0 -3px 70px rgba(120,230,255,.55),0 -1px 6px rgba(200,245,255,.9),inset 0 8px 40px rgba(120,230,255,.4)}
+.hz-copy{position:absolute;left:var(--g);right:var(--g);top:50%;transform:translateY(-50%);z-index:3;max-width:900px}
+.hz-copy h2{font-size:clamp(1.7rem,4.4vw,3.8rem);margin-top:22px}
+.hz-copy p{margin-top:22px;color:#b9c4d6;max-width:520px;font-weight:300}
+
+/* Tecnologia */
+.tech{padding:14vh 0 8vh;position:relative}
+.tech-head{padding:0 var(--g);margin-bottom:6vh}
+.tech-head h2{font-size:clamp(1.7rem,4vw,3.5rem);margin-top:16px;max-width:900px}
+.tech-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;padding:0 var(--g);align-items:start}
+.tech-visual{position:sticky;top:13vh;height:74vh}
+.tech-visual .viz{height:100%}
+.readout{position:absolute;left:18px;bottom:16px;right:18px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.readout b{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.4vw,3rem);line-height:1;color:var(--a1);font-variant-numeric:tabular-nums}
+.readout span{text-align:right}
+.tblock{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:6vh 0;opacity:.35;transition:opacity .5s;border-top:1px solid var(--line)}
+.tblock.active{opacity:1}
+.tblock h3{font-size:clamp(1.3rem,2.4vw,2.1rem);margin:14px 0 18px}
+.tblock p{color:#bac5d6;font-weight:300;max-width:520px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{border:1px solid var(--line);padding:9px 14px;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--ink);background:rgba(10,16,28,.5)}
+.chip span{color:var(--a1)}
+
+/* Contato */
+.contact{position:relative;padding:22vh var(--g) 16vh;text-align:center;overflow:hidden}
+.contact h2{font-size:clamp(2rem,6vw,5.4rem);margin:24px auto 30px;max-width:1100px}
+.contact p{max-width:520px;margin:0 auto 46px;color:#b9c4d6;font-weight:300}
+.contact .eyebrow{justify-content:center}
+.mail{margin-top:30px}
+footer{position:relative;padding:34px var(--g) 90px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:20px 50px;justify-content:space-between;background:rgba(4,6,11,.85)}
+footer p{max-width:520px}
+
+/* Modal de contato */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .35s}
+.modal[hidden]{display:none}
+.modal.open{opacity:1}
+.modal-bg{position:absolute;inset:0;background:rgba(2,4,8,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sheet{position:relative;width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#0a101c;border:1px solid var(--line);padding:38px;transform:translateY(24px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.modal.open .sheet{transform:none}
+.sheet h3{font-size:1.25rem;margin:10px 0 24px}
+.sheet label{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.sheet input,.sheet select,.sheet textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);padding:13px 14px;border-radius:0;outline:none;transition:border-color .25s}
+.sheet textarea{min-height:110px;resize:vertical}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:var(--a1)}
+.sheet select option{background:#0a101c}
+.sheet .x{position:absolute;top:12px;right:14px;width:40px;height:40px;background:none;border:0;font-size:1.7rem;color:var(--mute);cursor:pointer}
+.sheet .x:hover{color:var(--ink)}
+.sheet .row{display:flex;gap:14px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.err{color:#ff8fa3;font-size:.85rem;min-height:1.2em}
+.done{text-align:left}
+.done p{color:#b9c4d6;margin-top:14px}
+
+/* Revelação */
+.rv{opacity:.001;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.no-io .rv{opacity:1;transform:none}
+
+/* Celular */
+@media (max-width:860px){
+  .menu{position:fixed;top:0;right:0;left:0;flex-direction:column;align-items:flex-start;gap:0;padding:84px var(--g) 28px;background:rgba(4,6,11,.97);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:-1}
+  .menu.open{transform:none}
+  .menu a.link{font-size:.9rem;padding:16px 0;width:100%;border-bottom:1px solid var(--line)}
+  .menu .btn{margin-top:22px}
+  .burger{display:block}
+  .hero{padding-bottom:110px}
+  .ticker{display:none}
+  .telemetry{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat{padding:30px 18px}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .manifesto{padding:16vh var(--g) 12vh}
+  .products{height:auto;margin-top:10vh}
+  .pin{position:static;height:auto;overflow:visible;padding:0}
+  .phead{position:static;flex-direction:column;align-items:flex-start;padding:0 var(--g);margin-bottom:36px}
+  .pmeter{display:none}
+  .track{display:grid;gap:70px;transform:none!important}
+  .pcard{flex:none;width:100%;height:auto;grid-template-columns:1fr;gap:26px}
+  .pcard .viz{height:310px;order:-1}
+  .horizon{height:125vh}
+  .tech-wrap{grid-template-columns:1fr;gap:0;padding:0}
+  .tech-visual{top:62px;height:36vh;z-index:5;padding:10px var(--g) 14px;background:linear-gradient(180deg,var(--bg) 82%,transparent)}
+  .tblock{min-height:64vh;padding:6vh var(--g);margin:0}
+  .tech-head{margin-bottom:3vh}
+  .sheet{padding:30px 22px}
+  .contact{padding:16vh var(--g) 12vh}
+  .btn.xl{padding:20px 26px;font-size:.78rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .curtain,.ticker .dot,.cue i{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<header class="nav" id="nav">
+  <a href="#topo" class="logo" aria-label="Aurora, início">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 20c6-9 20-9 26 0" stroke="#38f5c4"/><path d="M6 25c6-7 14-7 20 0" stroke="#7a8cff"/><circle cx="16" cy="9" r="1.6" fill="#fff" stroke="none"/></svg>
+    AURORA
+  </a>
+  <nav class="menu" id="menu" aria-label="Principal">
+    <a class="link" href="#empresa">Empresa</a>
+    <a class="link" href="#produtos">Produtos</a>
+    <a class="link" href="#tecnologia">Tecnologia</a>
+    <button class="btn sm" type="button" data-open-contact>Contato</button>
+  </nav>
+  <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+
+<div class="telemetry mono" aria-hidden="true">
+  <div>Altitude<b id="alt">0 km</b></div>
+  <div>Velocidade<b id="vel">0,0 km/s</b></div>
+</div>
+
+<main id="topo">
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-inner" id="heroInner">
+      <p class="eyebrow">Aeroespacial · Energia · Inteligência</p>
+      <h1>Tecnologia para além do <em>horizonte</em></h1>
+      <p class="lead">A Aurora projeta lançadores, satélites, reatores e computadores que funcionam onde a Terra termina. Tudo pensado para voltar, repetir e escalar.</p>
+      <div class="cta">
+        <a class="btn primary" href="#produtos">Ver produtos
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+        <button class="btn" type="button" data-open-contact>Falar com a Aurora</button>
+      </div>
+    </div>
+    <div class="ticker mono">
+      <span><i class="dot"></i>Próxima janela</span>
+      <strong>VEGA-1 · Missão A-413</strong>
+      <span>14 jan 2027 · Alcântara, MA</span>
+    </div>
+    <div class="cue mono" aria-hidden="true"><span>Role</span><i></i></div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" id="empresa">
+    <p class="eyebrow">Quem somos</p>
+    <p class="mtext" id="mtext">Fundada em 2019 em São José dos Campos, a <span class="hl">Aurora</span> constrói as máquinas que levam pessoas, dados e energia para onde a Terra termina. Lançadores que <span class="hl">voltam para casa</span>. Satélites que conversam por luz. Reatores do tamanho de um caminhão. Tudo projetado, testado e operado pela mesma equipe.</p>
+  </section>
+
+  <!-- NÚMEROS -->
+  <section class="stats" aria-label="A Aurora em números">
+    <div class="stat rv"><span class="n" data-count="412">0</span><span class="mono">Missões concluídas</span></div>
+    <div class="stat rv"><span class="n" data-count="38">0</span><span class="mono">Países atendidos</span></div>
+    <div class="stat rv"><span class="n" data-count="99.97" data-dec="2">0<small>%</small></span><span class="mono">Disponibilidade da rede</span></div>
+    <div class="stat rv"><span class="n" data-count="2400">0</span><span class="mono">Engenheiras e engenheiros</span></div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section class="products" id="produtos" aria-label="Produtos">
+    <div class="pin">
+      <div class="phead">
+        <div>
+          <p class="eyebrow">Produtos</p>
+          <h2>Quatro máquinas, uma missão</h2>
+        </div>
+        <div class="pmeter mono"><span id="pcount">01 / 04</span><div class="pbar"><i id="pfill"></i></div></div>
+      </div>
+      <div class="track" id="track">
+        <article class="pcard">
+          <div>
+            <p class="pnum">01 · Lançador</p>
+            <h3>Vega-1</h3>
+            <p class="tag">Foguete reutilizável de duas etapas. A primeira volta e pousa em menos de nove minutos.</p>
+            <div class="specs">
+              <div><span class="mono">Carga útil</span><b>18,4 t</b></div>
+              <div><span class="mono">Altura</span><b>62 m</b></div>
+              <div><span class="mono">Reutilizações</span><b>40+</b></div>
+              <div><span class="mono">Empuxo</span><b>9.200 kN</b></div>
+            </div>
+          </div>
+          <div class="viz"><span class="tagline mono">Wireframe · arraste o mouse</span><canvas data-mesh="rocket" aria-label="Modelo 3D do lançador Vega-1"></canvas></div>
+        </article>
+        <article class="pcard">
+          <div>
+            <p class="pnum">02 · Satélites</p>
+            <h3>Orbit Mesh</h3>
+            <p class="tag">Constelação de 1.200 satélites ligados por laser. Internet sem fio de fibra em qualquer ponto do planeta.</p>
+            <div class="specs">
+              <div><span class="mono">Latência</span><b>18 ms</b></div>
+              <div><span class="mono">Capacidade por nó</span><b>2,4 Tbps</b></div>
+              <div><span class="mono">Vida útil</span><b>12 anos</b></div>
+              <div><span class="mono">Órbita</span><b>540 km</b></div>
+            </div>
+          </div>
+          <div class="viz"><span class="tagline mono">Satélite Orbit Mesh</span><canvas data-mesh="sat" aria-label="Modelo 3D do satélite Orbit Mesh"></canvas></div>
+        </article>
+        <article class="pcard">
+          <div>
+            <p class="pnum">03 · Energia</p>
+            <h3>Halo-7</h3>
+            <p class="tag">Reator de fusão compacto que alimenta bases, navios e cidades isoladas. Sem combustível fóssil, sem emissões.</p>
+            <div class="specs">
+              <div><span class="mono">Potência</span><b>120 MW</b></div>
+              <div><span class="mono">Diâmetro</span><b>3,2 m</b></div>
+              <div><span class="mono">Ganho de energia</span><b>Q 4,1</b></div>
+              <div><span class="mono">Massa</span><b>14 t</b></div>
+            </div>
+          </div>
+          <div class="viz"><span class="tagline mono">Câmara toroidal</span><canvas data-mesh="torus" aria-label="Modelo 3D do reator Halo-7"></canvas></div>
+        </article>
+        <article class="pcard">
+          <div>
+            <p class="pnum">04 · Computação</p>
+            <h3>Nimbus Q</h3>
+            <p class="tag">Processador híbrido quântico-clássico para simular materiais, rotas orbitais e redes elétricas inteiras.</p>
+            <div class="specs">
+              <div><span class="mono">Qubits lógicos</span><b>1.024</b></div>
+              <div><span class="mono">Temperatura</span><b>12 mK</b></div>
+              <div><span class="mono">Coerência</span><b>9 ms</b></div>
+              <div><span class="mono">Consumo</span><b>24 kW</b></div>
+            </div>
+          </div>
+          <div class="viz"><span class="tagline mono">Rede de qubits</span><canvas data-mesh="lattice" aria-label="Modelo 3D do processador Nimbus Q"></canvas></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HORIZONTE -->
+  <section class="horizon" id="horizonte" aria-label="Horizonte">
+    <div class="layer" data-speed="-.12"><div class="curtain c1"></div></div>
+    <div class="layer" data-speed="-.22"><div class="curtain c2"></div></div>
+    <div class="layer" data-speed="-.34"><div class="curtain c3"></div></div>
+    <div class="layer" data-speed="-.5"><div class="limb"></div></div>
+    <div class="hz-copy rv">
+      <p class="eyebrow">Órbita baixa · 408 km</p>
+      <h2>O sol nasce <em>16 vezes por dia</em> lá em cima</h2>
+      <p>Cada amanhecer é uma janela de comunicação, de energia solar e de trabalho. Projetamos tudo para aproveitar todas elas.</p>
+    </div>
+  </section>
+
+  <!-- TECNOLOGIA -->
+  <section class="tech" id="tecnologia" aria-label="Tecnologias">
+    <div class="tech-head">
+      <p class="eyebrow">Tecnologias</p>
+      <h2>O que fica por trás de cada missão</h2>
+    </div>
+    <div class="tech-wrap">
+      <div class="tech-visual">
+        <div class="viz">
+          <span class="tagline mono">Laboratório Aurora · modelo vivo</span>
+          <canvas id="techCanvas" aria-label="Modelo 3D da tecnologia em destaque"></canvas>
+          <div class="readout"><b id="techIdx">01</b><span class="mono" id="techName">Propulsão iônica adaptativa</span></div>
+        </div>
+      </div>
+      <div class="tech-list">
+        <article class="tblock" data-name="Propulsão iônica adaptativa">
+          <p class="mono">Tecnologia 01</p>
+          <h3>Propulsão iônica adaptativa</h3>
+          <p>Motores que ajustam o empuxo e a eficiência em tempo real, conforme a fase da missão. O mesmo propulsor serve para manobrar na órbita e para cruzar o sistema solar.</p>
+          <div class="chips"><span class="chip">Isp <span>9.800 s</span></span><span class="chip">Vida <span>52.000 h</span></span><span class="chip">Potência <span>30 kW</span></span></div>
+        </article>
+        <article class="tblock" data-name="Rede óptica orbital">
+          <p class="mono">Tecnologia 02</p>
+          <h3>Rede óptica orbital</h3>
+          <p>Lasers conectam cada satélite aos vizinhos sem passar pelo solo. Os dados dão a volta ao mundo pelo caminho mais curto, e a rede se reorganiza sozinha quando um nó sai do ar.</p>
+          <div class="chips"><span class="chip">Enlace <span>200 Gbps</span></span><span class="chip">Alcance <span>5.000 km</span></span><span class="chip">Pontaria <span>0,3 µrad</span></span></div>
+        </article>
+        <article class="tblock" data-name="Fusão compacta">
+          <p class="mono">Tecnologia 03</p>
+          <h3>Fusão compacta</h3>
+          <p>Ímãs supercondutores de alta temperatura prendem o plasma em um campo estável. O resultado é um reator pequeno o bastante para ser transportado inteiro em um navio.</p>
+          <div class="chips"><span class="chip">Campo <span>20 T</span></span><span class="chip">Plasma <span>150 milhões °C</span></span><span class="chip">Pulso <span>contínuo</span></span></div>
+        </article>
+        <article class="tblock" data-name="Aurora Mind">
+          <p class="mono">Tecnologia 04</p>
+          <h3>Aurora Mind, IA de bordo</h3>
+          <p>O sinal de rádio leva de 3 a 22 minutos para ir de Marte à Terra. Por isso a Aurora Mind decide a bordo: detecta falhas, replaneja a rota e só pede ajuda quando precisa.</p>
+          <div class="chips"><span class="chip">Decisão <span>12 ms</span></span><span class="chip">Sensores <span>4.800</span></span><span class="chip">Autonomia <span>180 dias</span></span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section class="contact" id="contato">
+    <p class="eyebrow rv">Contato</p>
+    <h2 class="rv">Vamos construir o <em>próximo lançamento</em></h2>
+    <p class="rv">Conte o que você quer levar ao espaço, gerar de energia ou calcular. A equipe de engenharia responde em até dois dias úteis.</p>
+    <div class="rv"><button class="btn primary xl" type="button" data-open-contact>Falar com a Aurora
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button></div>
+    <p class="mono mail rv">contato@aurora.example · São José dos Campos · Alcântara · Reykjavík</p>
+  </section>
+</main>
+
+<footer>
+  <div class="logo" style="font-size:.85rem">AURORA</div>
+  <p class="mono">Aurora é uma empresa fictícia. Produtos, números, missões e contatos deste site são inventados para demonstração.</p>
+  <p class="mono">© 2026 Aurora</p>
+</footer>
+
+<!-- Modal de contato -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-bg" data-close></div>
+  <div class="sheet" id="sheet">
+    <button class="x" type="button" data-close aria-label="Fechar">×</button>
+    <form id="cform" novalidate>
+      <p class="eyebrow">Contato</p>
+      <h3 id="mTitle">Fale com a Aurora</h3>
+      <label for="f-nome">Nome</label>
+      <input id="f-nome" name="nome" type="text" autocomplete="name" required>
+      <label for="f-email">E-mail</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required>
+      <label for="f-assunto">Assunto</label>
+      <select id="f-assunto" name="assunto">
+        <option>Lançamento de carga</option>
+        <option>Rede de satélites</option>
+        <option>Energia e fusão</option>
+        <option>Computação Nimbus Q</option>
+        <option>Trabalhe conosco</option>
+      </select>
+      <label for="f-msg">Mensagem</label>
+      <textarea id="f-msg" name="msg" required></textarea>
+      <p class="err" id="ferr" role="alert"></p>
+      <div class="row"><button class="btn primary" type="submit">Enviar mensagem</button></div>
+    </form>
+    <div class="done" id="done" hidden>
+      <p class="eyebrow">Recebido</p>
+      <h3 id="doneT">Obrigado</h3>
+      <p>Este é um site de demonstração e a Aurora não existe de verdade, então nenhuma mensagem foi enviada. Num site real, a equipe responderia em até dois dias úteis.</p>
+      <div class="row"><button class="btn" type="button" data-close>Fechar</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const isMobile = () => innerWidth < 861;
+
+let vw = innerWidth, vh = innerHeight, scrollY = 0, smooth = 0, docH = 1;
+let mx = 0, my = 0, smx = 0, smy = 0;
+const A1 = '#38f5c4', A2 = '#7a8cff';
+
+/* ---------- Malhas 3D ---------- */
+function grid(nu, nv, fn, wu, wv) {
+  const V = [], E = [], cu = wu ? nu : nu + 1, cv = wv ? nv : nv + 1;
+  for (let i = 0; i < cu; i++) for (let j = 0; j < cv; j++) V.push(fn(i / nu, j / nv));
+  const id = (i, j) => (i % cu) * cv + (j % cv);
+  for (let i = 0; i < cu; i++) for (let j = 0; j < cv; j++) {
+    if (wu || i < cu - 1) E.push([id(i, j), id(i + 1, j)]);
+    if (wv || j < cv - 1) E.push([id(i, j), id(i, j + 1)]);
+  }
+  return { V, E, hot: [] };
+}
+function merge(...ms) {
+  const o = { V: [], E: [], hot: [] };
+  ms.forEach(m => {
+    const k = o.V.length;
+    m.V.forEach(v => o.V.push(v));
+    m.E.forEach(e => o.E.push([e[0] + k, e[1] + k]));
+    m.hot.forEach(h => o.hot.push(h + k));
+  });
+  return o;
+}
+const move = (m, fn) => { m.V = m.V.map(fn); return m; };
+function lathe(profile, seg) {
+  const V = [], E = [], n = profile.length;
+  profile.forEach(p => { for (let s = 0; s < seg; s++) { const a = s / seg * TAU; V.push([Math.cos(a) * p[0], p[1], Math.sin(a) * p[0]]); } });
+  for (let i = 0; i < n; i++) for (let s = 0; s < seg; s++) {
+    E.push([i * seg + s, i * seg + (s + 1) % seg]);
+    if (i < n - 1 && s % 2 === 0) E.push([i * seg + s, (i + 1) * seg + s]);
+  }
+  return { V, E, hot: [] };
+}
+function polyline(pts, close) {
+  const E = [];
+  for (let i = 0; i < pts.length - 1; i++) E.push([i, i + 1]);
+  if (close) E.push([pts.length - 1, 0]);
+  return { V: pts, E, hot: [] };
+}
+const torus = (R, r, nu, nv) => grid(nu, nv, (u, v) => { const a = u * TAU, b = v * TAU; return [(R + r * Math.cos(b)) * Math.cos(a), r * Math.sin(b), (R + r * Math.cos(b)) * Math.sin(a)]; }, true, true);
+const sphere = (r, nu, nv) => grid(nu, nv, (u, v) => { const t = u * Math.PI, p = v * TAU; return [r * Math.sin(t) * Math.cos(p), r * Math.cos(t), r * Math.sin(t) * Math.sin(p)]; }, false, true);
+
+function rocket() {
+  const body = lathe([[0, 1.75], [.1, 1.62], [.22, 1.35], [.31, 1.0], [.35, .65], [.36, .2], [.36, -.9], [.36, -1.1], [.27, -1.2], [.2, -1.32], [.34, -1.62]], 24);
+  const fins = { V: [], E: [], hot: [] };
+  for (let k = 0; k < 4; k++) {
+    const a = k * TAU / 4 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), b = fins.V.length;
+    [[.36, -.35], [.36, -1.1], [.9, -1.5], [.62, -.85]].forEach(p => fins.V.push([c * p[0], p[1], s * p[0]]));
+    fins.E.push([b, b + 3], [b + 3, b + 2], [b + 2, b + 1], [b + 1, b]);
+  }
+  const plume = polyline([[0, -1.7, 0], [0, -2.3, 0]]); plume.hot = [1];
+  return merge(body, fins, plume);
+}
+function satellite() {
+  const box = { V: [], E: [], hot: [] };
+  for (let i = 0; i < 8; i++) box.V.push([(i & 1 ? 1 : -1) * .36, (i & 2 ? 1 : -1) * .3, (i & 4 ? 1 : -1) * .3]);
+  [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(e => box.E.push(e));
+  const L = grid(5, 3, (u, v) => [-2.25 + u * 1.55, (v - .5) * 1.1, 0], false, false);
+  const R = grid(5, 3, (u, v) => [.7 + u * 1.55, (v - .5) * 1.1, 0], false, false);
+  const boom = polyline([[-.7, 0, 0], [-.36, 0, 0]]), boom2 = polyline([[.36, 0, 0], [.7, 0, 0]]);
+  const ant = polyline([[0, .3, 0], [0, .95, 0]]); ant.hot = [1];
+  const dish = lathe([[0, .95], [.28, 1.08], [.4, 1.24]], 14);
+  return merge(box, L, R, boom, boom2, ant, dish);
+}
+function lattice() {
+  const n = 4, V = [], E = [], hot = [], id = (i, j, k) => (i * n + j) * n + k;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+    V.push([(i - 1.5) * .55, (j - 1.5) * .55, (k - 1.5) * .55]);
+    if (i < n - 1) E.push([id(i, j, k), id(i + 1, j, k)]);
+    if (j < n - 1) E.push([id(i, j, k), id(i, j + 1, k)]);
+    if (k < n - 1) E.push([id(i, j, k), id(i, j, k + 1)]);
+    if ((i + j + k) % 5 === 0) hot.push(id(i, j, k));
+  }
+  return { V, E, hot };
+}
+function nozzle() {
+  const m = lathe([[.36, 1.3], [.36, .85], [.3, .45], [.2, 0], [.28, -.4], [.5, -.85], [.82, -1.3], [.62, -1.8], [.36, -2.3], [.12, -2.7]], 28);
+  m.hot = [9 * 28, 9 * 28 + 7, 9 * 28 + 14, 9 * 28 + 21];
+  return m;
+}
+function commsSphere() {
+  const parts = [sphere(.78, 8, 24)];
+  [[.5, 0, 1.35], [-.6, .7, 1.6], [.2, -.9, 1.95]].forEach(([tx, tz, r]) => {
+    const pts = [];
+    for (let i = 0; i < 72; i++) { const a = i / 72 * TAU; let x = Math.cos(a) * r, y = 0, z = Math.sin(a) * r;
+      let y1 = y * Math.cos(tx) - z * Math.sin(tx), z1 = y * Math.sin(tx) + z * Math.cos(tx);
+      let x2 = x * Math.cos(tz) - y1 * Math.sin(tz), y2 = x * Math.sin(tz) + y1 * Math.cos(tz);
+      pts.push([x2, y2, z1]); }
+    const ring = polyline(pts, true);
+    ring.hot = [0, 18, 36, 54];
+    parts.push(ring);
+  });
+  return merge(...parts);
+}
+function fusionKnot() {
+  const pts = [], N = 260;
+  for (let i = 0; i < N; i++) { const t = i / N * TAU, r = 1.05 + .42 * Math.cos(3 * t);
+    pts.push([r * Math.cos(2 * t), .5 * Math.sin(3 * t), r * Math.sin(2 * t)]); }
+  const knot = polyline(pts, true); knot.hot = [0, 65, 130, 195];
+  const knot2 = move(polyline(pts.map(p => p.slice()), true), v => [v[0] * 1.14, v[1] * 1.14, v[2] * 1.14]);
+  return merge(knot, knot2, torus(1.05, .75, 28, 10));
+}
+function neural() {
+  const t = (1 + Math.sqrt(5)) / 2, raw = [];
+  [-1, 1].forEach(a => [-1, 1].forEach(b => { raw.push([0, a, b * t], [a, b * t, 0], [b * t, 0, a]); }));
+  const k = 1 / Math.hypot(1, t) * 1.45, V = raw.map(v => v.map(c => c * k)), E = [], hot = [];
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) {
+    const d = Math.hypot(V[i][0] - V[j][0], V[i][1] - V[j][1], V[i][2] - V[j][2]);
+    if (d < 2 * k * 1.01) E.push([i, j]);
+  }
+  const inner = V.map(v => v.map(c => c * .5));
+  inner.forEach((v, i) => { V.push(v); hot.push(12 + i); E.push([i, 12 + i]); });
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) {
+    const d = Math.hypot(inner[i][0] - inner[j][0], inner[i][1] - inner[j][1], inner[i][2] - inner[j][2]);
+    if (d < 2 * k * .5 * 1.01) E.push([12 + i, 12 + j]);
+  }
+  return { V, E, hot };
+}
+const MESHES = {
+  rocket: () => rocket(), sat: () => satellite(), torus: () => merge(torus(1.1, .42, 36, 14)),
+  lattice: () => lattice(), nozzle: () => nozzle(), comms: () => commsSphere(), knot: () => fusionKnot(), neural: () => neural()
+};
+
+/* ---------- Visualizador de malhas ---------- */
+const views = [];
+class MeshView {
+  constructor(canvas, name, o = {}) {
+    this.c = canvas; this.ctx = canvas.getContext('2d');
+    this.setMesh(name); this.pop = 1;
+    this.rx0 = o.rx ?? .45; this.ry0 = o.ry ?? 0; this.spin = o.spin ?? .00022; this.scale = o.scale ?? 1;
+    this.vis = false; this.W = 0; this.H = 0;
+    this.resize();
+    new IntersectionObserver(es => { this.vis = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(canvas);
+    views.push(this);
+  }
+  setMesh(name) {
+    const m = MESHES[name](); this.mesh = m; this.name = name; this.pop = .55;
+    this.zr = Math.max(.001, ...m.V.map(v => Math.hypot(v[0], v[1], v[2])));
+    this.hot = new Set(m.hot); this.buf = new Float32Array(m.V.length * 3);
+    this.ey = Math.max(...m.V.map(v => Math.abs(v[1]))); this.ex = Math.max(...m.V.map(v => Math.hypot(v[0], v[2])));
+  }
+  resize() {
+    const r = this.c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, isMobile() ? 2 : 2);
+    this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
+    this.c.width = Math.round(this.W * dpr); this.c.height = Math.round(this.H * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = this.ctx.createLinearGradient(0, 0, this.W, this.H);
+    g.addColorStop(0, A1); g.addColorStop(1, A2); this.grad = g;
+  }
+  draw(time) {
+    const { ctx, W, H, mesh, buf } = this;
+    ctx.clearRect(0, 0, W, H);
+    this.pop += (1 - this.pop) * .08;
+    const ry = this.ry0 + time * this.spin + smooth * .0013 + smx * .9, rx = this.rx0 + smy * .45;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    const fit = Math.min(W / (this.ex * 2.3), H / (this.ey * 2.2 + .01), Math.min(W, H) / (this.zr * 2.2));
+    const unit = Math.min(fit, Math.min(W, H) * .34) * this.scale * this.pop;
+    const V = mesh.V, n = V.length;
+    for (let i = 0; i < n; i++) {
+      const v = V[i], x1 = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy;
+      const y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx, k = 5 / (5 + z2);
+      buf[i * 3] = W / 2 + x1 * k * unit; buf[i * 3 + 1] = H / 2 - y2 * k * unit; buf[i * 3 + 2] = z2;
+    }
+    ctx.lineWidth = 1; ctx.strokeStyle = this.grad; ctx.lineJoin = 'round';
+    const bk = [[], [], []], zr = this.zr;
+    mesh.E.forEach(e => {
+      const z = (buf[e[0] * 3 + 2] + buf[e[1] * 3 + 2]) / 2, t = 1 - clamp((z + zr) / (2 * zr));
+      bk[t < .34 ? 0 : t < .67 ? 1 : 2].push(e);
+    });
+    const al = [.16, .38, .85];
+    for (let b = 0; b < 3; b++) {
+      ctx.globalAlpha = al[b] * Math.min(1, this.pop + .1); ctx.beginPath();
+      bk[b].forEach(e => { ctx.moveTo(buf[e[0] * 3], buf[e[0] * 3 + 1]); ctx.lineTo(buf[e[1] * 3], buf[e[1] * 3 + 1]); });
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#d9fff6';
+    const dots = n < 400;
+    for (let i = 0; i < n; i++) {
+      const hot = this.hot.has(i);
+      if (!hot && !dots) continue;
+      const t = 1 - clamp((buf[i * 3 + 2] + zr) / (2 * zr));
+      if (hot) {
+        ctx.globalAlpha = (.18 + .2 * t); ctx.fillStyle = A1; ctx.beginPath(); ctx.arc(buf[i * 3], buf[i * 3 + 1], 7, 0, TAU); ctx.fill();
+        ctx.globalAlpha = .6 + .4 * t; ctx.fillStyle = '#eafffa'; ctx.beginPath(); ctx.arc(buf[i * 3], buf[i * 3 + 1], 2.4, 0, TAU); ctx.fill();
+      } else { ctx.globalAlpha = .15 + .55 * t; ctx.fillStyle = '#d9fff6'; ctx.fillRect(buf[i * 3] - 1, buf[i * 3 + 1] - 1, 2, 2); }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+$$('canvas[data-mesh]').forEach(c => {
+  const name = c.dataset.mesh;
+  new MeshView(c, name, name === 'rocket' ? { rx: .25, scale: 1 } : name === 'sat' ? { rx: .35, scale: 1 } : {});
+});
+const techNames = ['nozzle', 'comms', 'knot', 'neural'];
+const techView = new MeshView($('#techCanvas'), 'nozzle', { rx: .3, scale: 1 });
+
+/* ---------- Cena de fundo (estrelas + globo) ---------- */
+const sc = $('#scene'), g = sc.getContext('2d');
+let SW, SH, SD, stars = [], globe = [], lastW = 0, lastH = 0;
+function buildScene() {
+  SD = Math.min(devicePixelRatio || 1, isMobile() ? 1.5 : 2);
+  SW = innerWidth; SH = innerHeight;
+  sc.width = Math.round(SW * SD); sc.height = Math.round(SH * SD);
+  g.setTransform(SD, 0, 0, SD, 0, 0);
+  const ns = Math.round(clamp(SW * SH / 5200, 90, 340));
+  stars = Array.from({ length: ns }, () => ({ x: Math.random() * SW, y: Math.random() * SH, d: Math.random() ** 2, ph: Math.random() * TAU }));
+  const n = isMobile() ? 1100 : 2300, ga = Math.PI * (3 - Math.sqrt(5));
+  globe = Array.from({ length: n }, (_, i) => {
+    const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * ga;
+    return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, lit: Math.random() < .07 };
+  });
+}
+let keys = [];
+function measure() {
+  vw = innerWidth; vh = innerHeight; docH = Math.max(1, document.documentElement.scrollHeight);
+  const top = id => $(id).offsetTop;
+  const prods = $('#produtos'), prodTop = top('#produtos');
+  keys = [
+    { t: 0, s: 1, x: .5, y: .5, a: 1 },
+    { t: top('#empresa'), s: 1.9, x: .5, y: 1.08, a: .6 },
+    { t: top('#empresa') + $('#empresa').offsetHeight * .9, s: 1.15, x: .84, y: .3, a: .4 },
+    { t: prodTop + vh * .5, s: .8, x: .5, y: .5, a: .1 },
+    { t: prodTop + prods.offsetHeight - vh, s: .8, x: .5, y: .5, a: .08 },
+    { t: top('#tecnologia') + vh * .3, s: .9, x: .86, y: .55, a: .16 },
+    { t: top('#contato') - vh * .4, s: 1.3, x: .5, y: .9, a: .35 },
+    { t: top('#contato') + vh * .2, s: 2.1, x: .5, y: 1.2, a: .95 },
+    { t: docH, s: 2.1, x: .5, y: 1.2, a: .95 }
+  ];
+  for (let i = 1; i < keys.length; i++) if (keys[i].t <= keys[i - 1].t) keys[i].t = keys[i - 1].t + 1;
+}
+function sceneState(y) {
+  let i = 0;
+  while (i < keys.length - 2 && y >= keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1], p = ease(clamp((y - a.t) / (b.t - a.t)));
+  return { s: lerp(a.s, b.s, p), x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), a: lerp(a.a, b.a, p) };
+}
+function drawScene(time) {
+  g.clearRect(0, 0, SW, SH);
+  // estrelas com paralaxe
+  for (const s of stars) {
+    const yy = (((s.y - smooth * s.d * .16) % SH) + SH) % SH, xx = s.x + smx * s.d * 22;
+    const tw = reduce ? .8 : .65 + .35 * Math.sin(time * .0015 + s.ph), sz = .5 + s.d * 1.5;
+    g.globalAlpha = (.25 + .75 * s.d) * tw; g.fillStyle = s.d > .8 ? '#bfe9ff' : '#fff'; g.fillRect(xx, yy, sz, sz);
+  }
+  g.globalAlpha = 1;
+  const st = sceneState(smooth), mob = isMobile();
+  const base = mob ? Math.min(SW * .42, SH * .24) : Math.min(SW, SH) * .34;
+  const R = base * st.s * (mob ? .92 : 1), gx = mob ? lerp(.5, st.x, .25) : st.x, cx = SW * gx + smx * 14, cy = SH * st.y + smy * 10, A = st.a;
+  if (A < .02) return;
+  // atmosfera
+  const gr = g.createRadialGradient(cx, cy, R * .86, cx, cy, R * 1.42);
+  gr.addColorStop(0, `rgba(56,245,196,${.32 * A})`); gr.addColorStop(.35, `rgba(122,140,255,${.14 * A})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 1.45, 0, TAU); g.fill();
+  const body = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
+  body.addColorStop(0, `rgba(14,40,58,${.9 * A})`); body.addColorStop(1, `rgba(3,7,14,${.95 * A})`);
+  g.fillStyle = body; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+  // pontos do globo
+  const ang = (reduce ? 0 : time * .00007) + smooth * .00045 + smx * .3, tilt = .42 + smy * .15;
+  const ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), stt = Math.sin(tilt);
+  const front = [[], [], [], []], back = [], lights = [];
+  for (const p of globe) {
+    const x1 = p.x * ca + p.z * sa, z1 = -p.x * sa + p.z * ca, y2 = p.y * ct - z1 * stt, z2 = p.y * stt + z1 * ct;
+    const px = cx + x1 * R, py = cy - y2 * R;
+    if (z2 < 0) { back.push(px, py); continue; }
+    if (p.lit && z2 > .15) { lights.push(px, py, z2); continue; }
+    front[Math.min(3, Math.floor(z2 * 4))].push(px, py);
+  }
+  g.fillStyle = '#7fb8d6'; g.globalAlpha = .1 * A;
+  for (let i = 0; i < back.length; i += 2) g.fillRect(back[i], back[i + 1], 1, 1);
+  const fa = [.3, .5, .72, .95], fs = [1.1, 1.3, 1.5, 1.7];
+  for (let b = 0; b < 4; b++) {
+    g.globalAlpha = fa[b] * A; g.fillStyle = b > 1 ? '#bff4ff' : '#6fb0cf';
+    const s = fs[b], arr = front[b];
+    for (let i = 0; i < arr.length; i += 2) g.fillRect(arr[i], arr[i + 1], s, s);
+  }
+  for (let i = 0; i < lights.length; i += 3) {
+    const tw = reduce ? 1 : .6 + .4 * Math.sin(time * .003 + i);
+    g.globalAlpha = .22 * A * tw; g.fillStyle = A1; g.beginPath(); g.arc(lights[i], lights[i + 1], 5, 0, TAU); g.fill();
+    g.globalAlpha = .95 * A * tw; g.fillStyle = '#eafffa'; g.fillRect(lights[i] - 1, lights[i + 1] - 1, 2, 2);
+  }
+  // aro luminoso e órbitas
+  g.globalAlpha = .45 * A; g.strokeStyle = '#9ff0ff'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  if (A > .25) {
+    [[-.38, 1.55, .34], [.5, 1.78, .3]].forEach(([rot, k, f], idx) => {
+      g.globalAlpha = .2 * A; g.strokeStyle = idx ? A2 : A1; g.lineWidth = 1;
+      g.beginPath(); g.ellipse(cx, cy, R * k, R * k * f, rot, 0, TAU); g.stroke();
+      const a = (reduce ? 1 : time * .00035 * (idx ? -1 : 1)) + idx * 2, ex = Math.cos(a) * R * k, ey = Math.sin(a) * R * k * f;
+      const sx2 = cx + ex * Math.cos(rot) - ey * Math.sin(rot), sy2 = cy + ex * Math.sin(rot) + ey * Math.cos(rot);
+      g.globalAlpha = .3 * A; g.fillStyle = idx ? A2 : A1; g.beginPath(); g.arc(sx2, sy2, 8, 0, TAU); g.fill();
+      g.globalAlpha = A; g.fillStyle = '#fff'; g.beginPath(); g.arc(sx2, sy2, 2.4, 0, TAU); g.fill();
+    });
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------- Texto do manifesto palavra por palavra ---------- */
+const mt = $('#mtext'), words = [];
+(function splitWords(node, hl) {
+  Array.from(node.childNodes).forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(' ')); return; }
+        const s = document.createElement('span'); s.className = 'w' + (hl ? ' hl' : ''); s.textContent = tok; words.push(s); frag.appendChild(s);
+      });
+      node.replaceChild(frag, ch);
+    } else if (ch.nodeType === 1) splitWords(ch, true);
+  });
+})(mt, false);
+let litCount = -1;
+function updateWords() {
+  const r = mt.getBoundingClientRect();
+  const p = clamp((vh * .88 - r.top) / (r.height + vh * .4));
+  const n = Math.round(p * words.length * 1.05);
+  if (n === litCount) return; litCount = n;
+  words.forEach((w, i) => w.classList.toggle('on', i < n));
+}
+
+/* ---------- Trilho horizontal de produtos ---------- */
+const prodSec = $('#produtos'), track = $('#track'), pfill = $('#pfill'), pcount = $('#pcount');
+let lastIdx = -1;
+function updateProducts() {
+  if (isMobile()) { track.style.transform = ''; return; }
+  const r = prodSec.getBoundingClientRect(), p = clamp(-r.top / (prodSec.offsetHeight - vh));
+  const travel = track.scrollWidth - vw;
+  track.style.transform = `translate3d(${-p * travel}px,0,0)`;
+  pfill.style.transform = `scaleX(${p})`;
+  const idx = Math.min(3, Math.round(p * 3));
+  if (idx !== lastIdx) { lastIdx = idx; pcount.textContent = `0${idx + 1} / 04`; }
+}
+
+/* ---------- Horizonte (paralaxe) ---------- */
+const hz = $('#horizonte'), layers = $$('.layer', hz);
+function updateHorizon() {
+  const r = hz.getBoundingClientRect();
+  if (r.bottom < -100 || r.top > vh + 100) return;
+  const c = (r.top + r.height / 2 - vh / 2);
+  layers.forEach(l => { l.style.transform = `translate3d(0,${(c * parseFloat(l.dataset.speed)).toFixed(1)}px,0)`; });
+}
+
+/* ---------- Tecnologias ---------- */
+const tblocks = $$('.tblock'), techIdx = $('#techIdx'), techName = $('#techName');
+let techActive = -1;
+function updateTech() {
+  let best = 0, bd = 1e9;
+  tblocks.forEach((b, i) => { const r = b.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * (isMobile() ? .62 : .5)); if (d < bd) { bd = d; best = i; } });
+  const r0 = tblocks[0].getBoundingClientRect(), rl = tblocks[3].getBoundingClientRect();
+  if (r0.top > vh * .8 || rl.bottom < vh * .2) { tblocks.forEach(b => b.classList.remove('active')); if (r0.top > vh * .8) best = 0; }
+  if (best !== techActive) {
+    techActive = best;
+    tblocks.forEach((b, i) => b.classList.toggle('active', i === best));
+    techIdx.textContent = '0' + (best + 1); techName.textContent = tblocks[best].dataset.name;
+    techView.setMesh(techNames[best]);
+  }
+}
+
+/* ---------- Números animados ---------- */
+const fmt = (v, d) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+$$('[data-count]').forEach(el => {
+  const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10), small = el.querySelector('small');
+  const set = v => { el.firstChild.textContent = fmt(v, dec); };
+  if (el.firstChild.nodeType !== 3) el.prepend(document.createTextNode(''));
+  set(reduce ? target : 0);
+  if (reduce) return;
+  let done = false;
+  new IntersectionObserver((es, ob) => {
+    if (!es[0].isIntersecting || done) return; done = true; ob.disconnect();
+    const t0 = performance.now(), dur = 1800;
+    (function tick(now) { const p = clamp((now - t0) / dur); set(target * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(tick); })(t0);
+  }, { threshold: .6 }).observe(el);
+});
+
+/* ---------- Revelação ao rolar ---------- */
+if ('IntersectionObserver' in window && !reduce) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
+} else document.documentElement.classList.add('no-io');
+
+/* ---------- Loop principal ---------- */
+const nav = $('#nav'), progress = $('#progress'), heroInner = $('#heroInner'), altEl = $('#alt'), velEl = $('#vel');
+let running = true;
+function frame(time) {
+  requestAnimationFrame(frame);
+  if (!running) return;
+  scrollY = window.scrollY || document.documentElement.scrollTop;
+  smooth += (scrollY - smooth) * (reduce ? 1 : .12);
+  smx += (mx - smx) * .06; smy += (my - smy) * .06;
+  const f = clamp(scrollY / Math.max(1, docH - vh));
+  progress.style.transform = `scaleX(${f})`;
+  nav.classList.toggle('solid', scrollY > 40);
+  altEl.textContent = Math.round(ease(f) * 408) + ' km';
+  velEl.textContent = fmt(Math.min(7.8, f * 9), 1) + ' km/s';
+  const h = clamp(scrollY / (vh * .8));
+  heroInner.style.transform = `translate3d(0,${scrollY * .22}px,0)`;
+  heroInner.style.opacity = String(1 - h * .95);
+  drawScene(time);
+  views.forEach(v => { if (v.vis) v.draw(time); });
+  updateWords(); updateProducts(); updateHorizon(); updateTech();
+}
+
+/* ---------- Eventos ---------- */
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+let rt;
+function onResize() {
+  const dw = Math.abs(innerWidth - lastW), dh = Math.abs(innerHeight - lastH);
+  if (dw > 0 || dh > 140) { lastW = innerWidth; lastH = innerHeight; buildScene(); }
+  clearTimeout(rt); rt = setTimeout(() => { measure(); views.forEach(v => v.resize()); }, 120);
+}
+addEventListener('resize', onResize);
+document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+addEventListener('load', () => { measure(); views.forEach(v => v.resize()); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); views.forEach(v => v.resize()); });
+
+/* Menu no celular */
+const burger = $('#burger'), menu = $('#menu');
+function toggleMenu(open) { menu.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); }
+burger.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')));
+$$('.menu a.link').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+/* Modal de contato */
+const modal = $('#modal'), form = $('#cform'), done = $('#done'), ferr = $('#ferr');
+let lastFocus = null;
+function openModal() {
+  toggleMenu(false); lastFocus = document.activeElement;
+  form.hidden = false; done.hidden = true; ferr.textContent = '';
+  modal.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { modal.classList.add('open'); $('#f-nome').focus({ preventScroll: true }); });
+}
+function closeModal() {
+  modal.classList.remove('open'); document.body.style.overflow = '';
+  setTimeout(() => { modal.hidden = true; }, 350);
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+$$('[data-open-contact]').forEach(b => b.addEventListener('click', openModal));
+$$('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !modal.hidden) closeModal();
+  if (e.key === 'Tab' && !modal.hidden) {
+    const f = $$('button,input,select,textarea,[href]', $('#sheet')).filter(x => !x.hidden && x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('#f-nome').value.trim(), email = $('#f-email').value.trim(), msg = $('#f-msg').value.trim();
+  if (!nome) { ferr.textContent = 'Escreva seu nome para continuar.'; $('#f-nome').focus(); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { ferr.textContent = 'Digite um e-mail válido, como nome@empresa.com.'; $('#f-email').focus(); return; }
+  if (msg.length < 5) { ferr.textContent = 'Conte um pouco mais na mensagem.'; $('#f-msg').focus(); return; }
+  $('#doneT').textContent = 'Obrigado, ' + nome.split(' ')[0];
+  form.hidden = true; done.hidden = false; form.reset();
+  $('.btn', done).focus({ preventScroll: true });
+});
+
+/* Início */
+lastW = innerWidth; lastH = innerHeight;
+buildScene(); measure();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
