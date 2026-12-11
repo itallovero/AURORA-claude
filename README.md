@@ -6,7 +6,7 @@
 
 Site de uma empresa fictícia de alta tecnologia aeroespacial, com globo 3D, modelos em wireframe e animações ligadas à rolagem.
 
-### [🚀 Acessar o site](https://itallovero.github.io/claude-site/)
+### [🚀 Acessar o site](https://itallovero.github.io/AURORA-claude/)
 
 <img src="docs/screenshot-desktop.png" alt="Captura da página inicial do site Aurora em tela de computador" width="860">
 
@@ -44,8 +44,8 @@ HTML, CSS e JavaScript puros em um único arquivo ([index.html](index.html)), se
 ## Como executar localmente
 
 ```bash
-git clone https://github.com/itallovero/claude-site.git
-cd claude-site
+git clone https://github.com/itallovero/AURORA-claude.git
+cd AURORA-claude
 python3 -m http.server 8000
 ```
 
@@ -53,9 +53,9 @@ Abra `http://localhost:8000`. Também funciona abrindo o `index.html` direto no 
 
 ## Publicação no GitHub Pages
 
-O site é estático, então o Pages serve o repositório sem build. A publicação usa a opção **Deploy from a branch**, na branch `claude/jolly-goodall-hiff5n`, pasta raiz. O arquivo `.nojekyll` desliga o processamento Jekyll. Todos os caminhos são relativos, então o site funciona dentro de `/claude-site/`.
+O site é estático, então o Pages serve o repositório sem build. A publicação usa a opção **Deploy from a branch**, na branch `claude/jolly-goodall-hiff5n`, pasta raiz. O arquivo `.nojekyll` desliga o processamento Jekyll. Todos os caminhos são relativos, então o site funciona dentro de `/AURORA-claude/`.
 
-Endereço: https://itallovero.github.io/claude-site/
+Endereço: https://itallovero.github.io/AURORA-claude/
 
 ## Adaptações para hospedagem
 
